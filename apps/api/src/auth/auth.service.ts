@@ -1,22 +1,22 @@
-import type { JwtPayload } from "@food-delivery/types";
+import type { JwtPayload } from '@food-delivery/types';
 import {
   ConflictException,
   Inject,
   Injectable,
   UnauthorizedException,
-} from "@nestjs/common";
-import { JwtService } from "@nestjs/jwt";
-import * as bcrypt from "bcrypt";
-import { eq } from "drizzle-orm";
-import { NeonHttpDatabase } from "drizzle-orm/neon-http";
-import * as schema from "../db/schema";
-import { loginDto } from "./dto/login.dto";
-import { RegisterDto } from "./dto/register.dto";
+} from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcrypt';
+import { eq } from 'drizzle-orm';
+import { NeonHttpDatabase } from 'drizzle-orm/neon-http';
+import * as schema from '../db/schema';
+import { loginDto } from './dto/login.dto';
+import { RegisterDto } from './dto/register.dto';
 
 @Injectable()
 export class AuthService {
   constructor(
-    @Inject("DB") private db: NeonHttpDatabase<typeof schema>,
+    @Inject('DB') private db: NeonHttpDatabase<typeof schema>,
     private jwtService: JwtService,
   ) {}
 
@@ -26,7 +26,7 @@ export class AuthService {
       .from(schema.users)
       .where(eq(schema.users.email, dto.email));
 
-    if (existing) throw new ConflictException("Email already in use");
+    if (existing) throw new ConflictException('Email already in use');
 
     const hashedPassword = await bcrypt.hash(dto.password, 10);
 
@@ -53,11 +53,11 @@ export class AuthService {
       .from(schema.users)
       .where(eq(schema.users.email, dto.email));
 
-    if (!user) throw new UnauthorizedException("Invalid Credentials");
+    if (!user) throw new UnauthorizedException('Invalid Credentials');
 
     const passwordMatch = await bcrypt.compare(dto.password, user.password);
 
-    if (!passwordMatch) throw new UnauthorizedException("Invalid Credentials");
+    if (!passwordMatch) throw new UnauthorizedException('Invalid Credentials');
 
     return {
       user: this.sanitizeUser(user),

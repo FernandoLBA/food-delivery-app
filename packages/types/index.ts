@@ -35,3 +35,17 @@ export interface JwtPayload {
   email: string;
   role: string;
 }
+
+export interface Restaurant {
+  id: string;
+  ownerId: string;
+  name: string;
+  description: string | null;
+  imageUrl: string | null;
+  address: string;
+  cuisineType: string;
+  isOpen: boolean;
+  rating: number;
+  createdAt: Date;
+  updatedAt: Date;
+}

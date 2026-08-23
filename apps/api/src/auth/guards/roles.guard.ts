@@ -1,8 +1,8 @@
-import type { JwtPayload, UserRole } from "@food-delivery/types";
-import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common";
-import { Reflector } from "@nestjs/core";
-import { Request } from "express";
-import { ROLES_KEY } from "../decorators/roles.decorator";
+import type { JwtPayload, UserRole } from '@food-delivery/types';
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import { Request } from 'express';
+import { ROLES_KEY } from '../decorators/roles.decorator';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
@@ -16,7 +16,6 @@ export class RolesGuard implements CanActivate {
 
     if (!requiredRoles) return true;
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const { user } = context
       .switchToHttp()
       .getRequest<Request & { user: JwtPayload }>();
