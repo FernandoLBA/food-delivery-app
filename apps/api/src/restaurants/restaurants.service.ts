@@ -117,12 +117,7 @@ export class RestaurantsService {
   ): Promise<typeof schema.restaurants.$inferSelect> {
     if (!id) throw new BadRequestException('You must provide a restaurant id');
 
-    const [restaurant] = await this.db
-      .select()
-      .from(schema.restaurants)
-      .where(eq(schema.restaurants.id, id));
-
-    if (!restaurant) throw new NotFoundException('Restaurant not found');
+    const restaurant = await this.findById(id);
 
     if (restaurant.ownerId !== ownerId)
       throw new ForbiddenException('You do not own this restaurant');

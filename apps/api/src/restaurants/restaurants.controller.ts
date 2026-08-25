@@ -20,7 +20,7 @@ import { RestaurantsService } from './restaurants.service';
 type AuthRequest = ExpressRequest & { user: JwtPayload };
 
 @Controller('restaurants')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard) //? Aplies the guard to all controller's methods
 export class RestaurantsController {
   constructor(private restaurantsService: RestaurantsService) {}
 
