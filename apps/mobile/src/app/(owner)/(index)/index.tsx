@@ -1,6 +1,5 @@
-import { api } from "@/lib/axios";
-import { Restaurant } from "@food-delivery/types";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useUpdateRestaurant } from "@/hooks/mutations/use-update-restaurant";
+import { useRestaurantMine } from "@/hooks/queries/use-restaurant-mine";
 import { router } from "expo-router";
 import { useEffect } from "react";
 import {
@@ -12,22 +11,11 @@ import {
 } from "react-native";
 
 export default function OwnerHomeScreen() {
-  const queryClient = useQueryClient();
-
-  const { data: restaurant, isLoading } = useQuery<Restaurant | null>({
-    queryKey: ["my-restaurant"],
-    queryFn: () =>
-      api.get<Restaurant | null>("/restaurants/mine").then((res) => res.data),
-  });
-
-  const { mutate: toggleOpen } = useMutation({
-    mutationFn: () =>
-      api.patch(`/restaurants/${restaurant?.id}`, {
-        isOpen: !restaurant?.isOpen,
-      }),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["my-restaurant"] }),
-  });
+  const { data: restaurant, isLoading } = useRestaurantMine();
+  const { mutate: toggleOpen, isPending } = useUpdateRestaurant(
+    restaurant?.id!,
+    { isOpen: !restaurant?.isOpen },
+  );
 
   useEffect(() => {
     if (isLoading) return;
@@ -58,9 +46,15 @@ export default function OwnerHomeScreen() {
           toggleOpen();
         }}
       >
-        <Text style={styles.toggleText}>
-          {restaurant?.isOpen ? "Open - tap to close" : "Closed - tap to open"}
-        </Text>
+        {isPending ? (
+          <ActivityIndicator color="#fff" />
+        ) : (
+          <Text style={styles.toggleText}>
+            {restaurant?.isOpen
+              ? "Open - tap to close"
+              : "Closed - tap to open"}
+          </Text>
+        )}
       </Pressable>
 
       <Pressable

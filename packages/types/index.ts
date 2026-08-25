@@ -45,7 +45,35 @@ export interface Restaurant {
   address: string;
   cuisineType: string;
   isOpen: boolean;
-  rating: number;
+  rating: string;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface MenuCategory {
+  id: string;
+  restaurantId: string;
+  name: string;
+  createdAt: Date;
+}
+
+export interface MenuItem {
+  id: string;
+  categoryId: string;
+  restaurantId: string;
+  name: string;
+  description: string | null;
+  price: number;
+  imageUrl: string | null;
+  isAvailable: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ErrorResponse {
+  response?: {
+    data?: {
+      message?: string;
+    };
+  };
 }

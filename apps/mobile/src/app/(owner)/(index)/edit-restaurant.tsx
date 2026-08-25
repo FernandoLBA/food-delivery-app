@@ -1,7 +1,6 @@
-import { api } from "@/lib/axios";
+import { useUpdateRestaurant } from "@/hooks/mutations/use-update-restaurant";
+import { useRestaurantMine } from "@/hooks/queries/use-restaurant-mine";
 import { useImageUploader } from "@/lib/uploadthing";
-import type { Restaurant } from "@food-delivery/types";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { openSettings } from "expo-linking";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
@@ -17,14 +16,7 @@ import {
 } from "react-native";
 
 export default function EditRestaurantScreen() {
-  const queryClient = useQueryClient();
-
-  const { data: restaurant } = useQuery<Restaurant | null>({
-    queryKey: ["my-restaurant"],
-    queryFn: () =>
-      api.get<Restaurant | null>("/restaurants/mine").then((res) => res.data),
-  });
-
+  const { data: restaurant } = useRestaurantMine();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [address, setAddress] = useState("");
@@ -50,23 +42,16 @@ export default function EditRestaurantScreen() {
     },
   });
 
-  const { mutate: updateRestaurant, isPending } = useMutation({
-    mutationFn: () =>
-      api.patch(`/restaurants/${restaurant?.id}`, {
-        name,
-        description,
-        address,
-        cuisineType,
-        imageUrl,
-      }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["my-restaurant"] });
-      router.back();
+  const { mutate: updateRestaurant, isPending } = useUpdateRestaurant(
+    restaurant?.id!,
+    {
+      name,
+      description,
+      address,
+      cuisineType,
+      imageUrl,
     },
-    onError: (e: any) => {
-      Alert.alert("Error", e.response.data.message ?? "Something went wrong");
-    },
-  });
+  );
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -135,9 +120,11 @@ export default function EditRestaurantScreen() {
 
       <Pressable
         style={styles.button}
-        onPress={() => {
-          updateRestaurant();
-        }}
+        onPress={() =>
+          updateRestaurant(undefined, {
+            onSuccess: () => router.back(),
+          })
+        }
         disabled={isPending || isUploading}
       >
         {isPending ? (
